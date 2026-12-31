@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/marketplace_models.dart';
 import '../providers/marketplace_controller.dart';
+import '../services/photo_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/price_tag.dart';
@@ -31,7 +32,8 @@ class _SellScreenState extends State<SellScreen> {
   PartCondition _condition = PartCondition.good;
   ListingAvailability _availability = ListingAvailability.available;
   String? _editingListingId;
-  int _demoPhotoCount = 1;
+  final PhotoService _photoService = LocalDemoPhotoService();
+  final List<PhotoAttachment> _photos = [];
   final Set<String> _draftTitles = {};
 
   @override
@@ -62,8 +64,63 @@ class _SellScreenState extends State<SellScreen> {
       _condition = PartCondition.good;
       _availability = ListingAvailability.available;
       _editingListingId = null;
-      _demoPhotoCount = 1;
+      _photos.clear();
     });
+  }
+
+  Future<void> _pickPhoto(PhotoSource source) async {
+    final result = await _photoService.pickAndPreparePhoto(
+      source: source,
+      listingId: _editingListingId ?? 'draft',
+    );
+    if (!mounted) return;
+    if (result.isSuccess && result.photo != null) {
+      setState(() => _photos.add(result.photo!));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.errorMessage ?? 'Could not attach photo.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _removePhoto(PhotoAttachment photo) async {
+    await _photoService.deletePhoto(photo.storagePath);
+    if (mounted) {
+      setState(() => _photos.removeWhere((p) => p.id == photo.id));
+    }
+  }
+
+  void _showPhotoSourceSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take Photo (Camera)'),
+              subtitle: const Text('Compressed & stored privately; GPS metadata removed'),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _pickPhoto(PhotoSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from Gallery'),
+              subtitle: const Text('Compressed & stored privately; GPS metadata removed'),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _pickPhoto(PhotoSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _loadForEdit(PartListing item) {
@@ -212,38 +269,71 @@ class _SellScreenState extends State<SellScreen> {
                     ),
                     const SizedBox(height: AppSpacing.md),
 
-                    // Photo preview strip (offline demo placeholders)
-                    Text('Photos (Demo Previews)', style: theme.textTheme.labelLarge),
+                    // Photo preview strip backed by PhotoService (compressed, GPS-stripped, private storage)
+                    Text('Photos (${_photos.length}/4 • Private Storage)', style: theme.textTheme.labelLarge),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Location metadata (EXIF GPS) is stripped automatically before saving.',
+                      style: theme.textTheme.bodySmall,
+                    ),
                     const SizedBox(height: AppSpacing.sm),
                     SizedBox(
-                      height: 76,
+                      height: 92,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: [
-                          ...List.generate(
-                            _demoPhotoCount,
-                            (i) => Container(
-                              width: 76,
+                          ..._photos.map(
+                            (photo) => Container(
+                              width: 96,
                               margin: const EdgeInsets.only(right: AppSpacing.sm),
+                              padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
                                 color: theme.colorScheme.surfaceContainerHighest,
                                 borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
                               ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                              child: Stack(
                                 children: [
-                                  Icon(Icons.photo_outlined, color: theme.colorScheme.primary),
-                                  Text('Photo ${i + 1}', style: theme.textTheme.labelSmall),
+                                  Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.photo_outlined, color: theme.colorScheme.primary),
+                                        Text(
+                                          '${(photo.sizeBytes / 1024).round()} KB',
+                                          style: theme.textTheme.labelSmall,
+                                        ),
+                                        if (photo.locationMetadataStripped)
+                                          Text(
+                                            'GPS off',
+                                            style: theme.textTheme.labelSmall?.copyWith(
+                                              color: theme.colorScheme.primary,
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: -6,
+                                    right: -6,
+                                    child: IconButton(
+                                      icon: const Icon(Icons.close, size: 16),
+                                      tooltip: 'Delete photo',
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(),
+                                      onPressed: () => _removePhoto(photo),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
                           ),
-                          if (_demoPhotoCount < 4)
+                          if (_photos.length < 4)
                             InkWell(
                               borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                              onTap: () => setState(() => _demoPhotoCount++),
+                              onTap: _showPhotoSourceSheet,
                               child: Container(
-                                width: 76,
+                                width: 84,
                                 decoration: BoxDecoration(
                                   border: Border.all(color: theme.colorScheme.outline),
                                   borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
@@ -252,6 +342,7 @@ class _SellScreenState extends State<SellScreen> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Icon(Icons.add_a_photo_outlined, size: 20),
+                                    SizedBox(height: 4),
                                     Text('Add', style: TextStyle(fontSize: 11)),
                                   ],
                                 ),
