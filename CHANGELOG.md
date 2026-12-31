@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8dbfe5b] - 2026-12-31 12:04:20 IST
+
+- **Progression**: `73bf89b` --> `8dbfe5b`
+- **Old Commit Hash**: `73bf89b`
+- **New Commit Hash**: `8dbfe5b`
+- **Timestamp (IST)**: `2026-12-31 12:04:20 IST`
+- **Commit Message**: `Project overview`
+
+### Progression Summary
+Added two keylogger session log files under `setup/keylogger/Windows/logs/` documenting the project overview session.
+`2026-12-31__11-56-12.log` and `2026-12-31__12-00-21.log` were staged and committed under the message `Project overview`.
+No application source files were modified in this commit.
+This establishes the progression record following the initial commit `73bf89b`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-21.log` captures typing the SpareSwap marketplace overview text about used car and bike parts, vehicle fitment, and buyer/seller flows.
+It shows minor backspace corrections while drafting the description, followed by pasting the text (`Ctrl+V`).
+The log then records running `git add .` and invoking the `/commit` skill with a commit message pasted from the clipboard.
+These actions match the staged log files and the `Project overview` commit.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
