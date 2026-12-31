@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8e90351] - 2026-12-31 14:22:58 IST
+
+- **Progression**: `3954faf` --> `47897c2` --> `8e90351`
+- **Old Commit Hash**: `3954faf`
+- **New Commit Hash**: `8e90351`
+- **Timestamp (IST)**: `2026-12-31 14:22:58 IST`
+- **Commit Message**: `GitHub submission`
+
+### Progression Summary
+Added the compiled release APK at `apk/SpareSwap.apk` (49.1 MB / 51,451,171 bytes) built via `flutter build apk --release`.
+Added `kotlin.incremental=false` to `Source-Code/android/gradle.properties` to resolve the Windows Kotlin incremental cache failure.
+Included the staged update to `setup/keylogger/Windows/logs/2026-12-31__14-01-21.log`.
+Finalizes the SpareSwap prototype submission together with `README.md` and `CHANGELOG.md`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__14-01-21.log` captures the final GitHub submission session and staging all 3 files.
+It reflects invoking the `/commit` progression skill with the commit message `GitHub submission`.
+The committed diff (`gradle.properties`, `apk/SpareSwap.apk`, and the log file) matches the staged state exactly.
+All final release artifacts are now ready to push to `origin/main`.
+
+---
+
 ## [3954faf] - 2026-12-31 14:17:10 IST
 
 - **Progression**: `3ae75c9` --> `32fc0d2` --> `3954faf`
