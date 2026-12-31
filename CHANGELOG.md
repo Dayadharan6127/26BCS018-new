@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [16df99e] - 2026-12-31 12:46:36 IST
+
+- **Progression**: `ac2bd2c` --> `679a01b` --> `16df99e`
+- **Old Commit Hash**: `ac2bd2c`
+- **New Commit Hash**: `16df99e`
+- **Timestamp (IST)**: `2026-12-31 12:46:36 IST`
+- **Commit Message**: `Seller interface`
+
+### Progression Summary
+Upgraded `Source-Code/lib/screens/sell_screen.dart` into a guided seller listing form and manager with demo photo preview slots (up to 4).
+Added fields for availability (`Available` / `Reserved` / `Sold`), known defects, and full validation for title, INR price, and approximate zone.
+Supported saving drafts (`[Draft]`), loading existing listings into the form to edit/update, and deleting with an `AlertDialog` confirmation.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (4/4 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-21.log` captures the seller interface session and staging both updated files.
+It reflects invoking the `/commit` progression skill with the commit message `Seller interface`.
+The committed diff (`sell_screen.dart` and the log file) matches the staged state exactly.
+All seller workflow updates are now recorded in Git history.
+
+---
+
 ## [ac2bd2c] - 2026-12-31 12:43:31 IST
 
 - **Progression**: `241cc2b` --> `d243d75` --> `ac2bd2c`
