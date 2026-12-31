@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a6f2373] - 2026-12-31 12:12:38 IST
+
+- **Progression**: `b02ae7e` --> `7d110bf` --> `a6f2373`
+- **Old Commit Hash**: `b02ae7e`
+- **New Commit Hash**: `a6f2373`
+- **Timestamp (IST)**: `2026-12-31 12:12:38 IST`
+- **Commit Message**: `How to use these prompts`
+
+### Progression Summary
+Updated `setup/keylogger/Windows/logs/2026-12-31__12-00-21.log` with 4 new lines from the current workflow session.
+Recorded the instruction to execute prompts one stage at a time, test each stage before continuing, and preserve template rules.
+No application source files were modified in this commit.
+This keeps the repository progression log aligned with the latest session guidance.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-21.log` captures the continuation of the SpareSwap workflow session.
+It reflects sending the staged-execution instructions and then running `git add` to stage the updated log.
+It also records invoking the `/commit` progression skill with the commit message `How to use these prompts`.
+The staged diff (4 insertions in the log file) matches this session activity.
+
+---
+
 ## [b02ae7e] - 2026-12-31 12:08:38 IST
 
 - **Progression**: `8dbfe5b` --> `8b794f9` --> `b02ae7e`
