@@ -300,6 +300,15 @@ class _ListingCard extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
+                    if (listing.availability != ListingAvailability.available)
+                      Chip(
+                        visualDensity: VisualDensity.compact,
+                        label: Text(
+                          listing.availability == ListingAvailability.reserved ? 'Reserved' : 'Sold',
+                        ),
+                        side: BorderSide.none,
+                        backgroundColor: theme.colorScheme.errorContainer,
+                      ),
                     if (listing.isDemoData)
                       Chip(
                         visualDensity: VisualDensity.compact,

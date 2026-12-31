@@ -153,6 +153,13 @@ class MarketplaceController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateListing(PartListing updated) async {
+    await _repository.deleteListing(updated.id);
+    await _repository.createListing(updated);
+    _listings = _listings.map((l) => l.id == updated.id ? updated : l).toList();
+    notifyListeners();
+  }
+
   Future<void> sendPickupRequest({
     required PartListing listing,
     required int offeredPriceInr,

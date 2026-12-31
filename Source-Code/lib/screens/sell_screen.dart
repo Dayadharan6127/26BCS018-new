@@ -21,13 +21,15 @@ class _SellScreenState extends State<SellScreen> {
   final _descController = TextEditingController();
   final _defectsController = TextEditingController();
   final _priceController = TextEditingController();
+  final _quantityController = TextEditingController(text: '1');
+  final _partNumberController = TextEditingController();
   final _modelsController = TextEditingController();
   final _areaController = TextEditingController();
 
   VehicleType _vehicleType = VehicleType.car;
   PartCategory _category = PartCategory.brakes;
   PartCondition _condition = PartCondition.good;
-  String _availability = 'Available';
+  ListingAvailability _availability = ListingAvailability.available;
   String? _editingListingId;
   int _demoPhotoCount = 1;
   final Set<String> _draftTitles = {};
@@ -38,6 +40,8 @@ class _SellScreenState extends State<SellScreen> {
     _descController.dispose();
     _defectsController.dispose();
     _priceController.dispose();
+    _quantityController.dispose();
+    _partNumberController.dispose();
     _modelsController.dispose();
     _areaController.dispose();
     super.dispose();
@@ -48,13 +52,15 @@ class _SellScreenState extends State<SellScreen> {
     _descController.clear();
     _defectsController.clear();
     _priceController.clear();
+    _quantityController.text = '1';
+    _partNumberController.clear();
     _modelsController.clear();
     _areaController.clear();
     setState(() {
       _vehicleType = VehicleType.car;
       _category = PartCategory.brakes;
       _condition = PartCondition.good;
-      _availability = 'Available';
+      _availability = ListingAvailability.available;
       _editingListingId = null;
       _demoPhotoCount = 1;
     });
@@ -64,13 +70,15 @@ class _SellScreenState extends State<SellScreen> {
     _titleController.text = item.title;
     _descController.text = item.description;
     _priceController.text = item.priceInr.toString();
+    _quantityController.text = item.quantity.toString();
+    _partNumberController.text = item.partNumber;
     _modelsController.text = item.compatibleModels.join(', ');
     _areaController.text = item.approxArea;
     setState(() {
       _vehicleType = item.vehicleType;
       _category = item.category;
       _condition = item.condition;
-      _availability = 'Available';
+      _availability = item.availability;
       _editingListingId = item.id;
     });
   }
@@ -85,30 +93,55 @@ class _SellScreenState extends State<SellScreen> {
 
     final notes = [
       if (asDraft) '[DRAFT]',
-      'Availability: $_availability',
       if (_defectsController.text.trim().isNotEmpty)
         'Known defects: ${_defectsController.text.trim()}',
       if (_descController.text.trim().isNotEmpty) _descController.text.trim(),
     ].join('\n');
 
-    if (_editingListingId != null) {
-      await widget.controller.deleteListing(_editingListingId!);
+    final title = _titleController.text.trim();
+    final finalTitle = asDraft && !title.startsWith('[Draft] ') ? '[Draft] $title' : title;
+    final price = int.parse(_priceController.text.trim());
+    final qty = int.tryParse(_quantityController.text.trim()) ?? 1;
+    final partNo = _partNumberController.text.trim();
+    final wasEditing = _editingListingId != null;
+
+    if (wasEditing) {
+      await widget.controller.updateListing(
+        PartListing(
+          id: _editingListingId!,
+          title: finalTitle,
+          description: notes,
+          vehicleType: _vehicleType,
+          category: _category,
+          condition: _condition,
+          priceInr: price,
+          quantity: qty < 1 ? 1 : qty,
+          partNumber: partNo,
+          availability: _availability,
+          compatibleModels: models.isEmpty ? ['Universal'] : models,
+          approxArea: _areaController.text.trim(),
+          approxDistanceKm: 1.2,
+          sellerAlias: 'You (Demo Seller)',
+          sellerRating: 4.9,
+          isMine: true,
+          isDemoData: true,
+          createdAt: DateTime.now(),
+        ),
+      );
+    } else {
+      await widget.controller.createListing(
+        title: finalTitle,
+        description: notes,
+        vehicleType: _vehicleType,
+        category: _category,
+        condition: _condition,
+        priceInr: price,
+        compatibleModels: models.isEmpty ? ['Universal'] : models,
+        approxArea: _areaController.text,
+      );
     }
 
-    final title = _titleController.text.trim();
-    await widget.controller.createListing(
-      title: asDraft && !title.startsWith('[Draft] ') ? '[Draft] $title' : title,
-      description: notes,
-      vehicleType: _vehicleType,
-      category: _category,
-      condition: _condition,
-      priceInr: int.parse(_priceController.text.trim()),
-      compatibleModels: models.isEmpty ? ['Universal'] : models,
-      approxArea: _areaController.text,
-    );
-
     if (asDraft) _draftTitles.add(title);
-    final wasEditing = _editingListingId != null;
     _clearForm();
 
     if (mounted) {
@@ -299,17 +332,38 @@ class _SellScreenState extends State<SellScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    DropdownButtonFormField<String>(
+                    DropdownButtonFormField<ListingAvailability>(
                       initialValue: _availability,
                       decoration: const InputDecoration(labelText: 'Availability'),
                       items: const [
-                        DropdownMenuItem(value: 'Available', child: Text('Available')),
-                        DropdownMenuItem(value: 'Reserved', child: Text('Reserved')),
-                        DropdownMenuItem(value: 'Sold', child: Text('Sold')),
+                        DropdownMenuItem(value: ListingAvailability.available, child: Text('Available')),
+                        DropdownMenuItem(value: ListingAvailability.reserved, child: Text('Reserved')),
+                        DropdownMenuItem(value: ListingAvailability.sold, child: Text('Sold')),
                       ],
                       onChanged: (v) {
                         if (v != null) setState(() => _availability = v);
                       },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _quantityController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(labelText: 'Quantity'),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _partNumberController,
+                            decoration: const InputDecoration(
+                              labelText: 'Part No. (optional)',
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: AppSpacing.md),
                     TextFormField(

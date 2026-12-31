@@ -16,7 +16,9 @@ class PartDetailScreen extends StatelessWidget {
   final PartListing listing;
   final MarketplaceController controller;
 
-  String get _demoPartNumber => switch (listing.id) {
+  String get _demoPartNumber => listing.partNumber.trim().isNotEmpty
+      ? listing.partNumber.trim()
+      : switch (listing.id) {
         'lst-1' => 'HY-51712-C8000',
         'lst-2' => 'MS-35120-68P00',
         'lst-3' => 'RE-KXA00124',

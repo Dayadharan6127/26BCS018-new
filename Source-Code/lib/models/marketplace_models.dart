@@ -4,6 +4,8 @@ enum PartCategory { engine, brakes, electrical, body, suspension, wheels, access
 
 enum PartCondition { likeNew, good, fair, refurbished }
 
+enum ListingAvailability { available, reserved, sold }
+
 class VehicleProfile {
   const VehicleProfile({
     required this.id,
@@ -64,6 +66,9 @@ class PartListing {
     required this.isMine,
     required this.isDemoData,
     required this.createdAt,
+    this.quantity = 1,
+    this.partNumber = '',
+    this.availability = ListingAvailability.available,
   });
 
   final String id;
@@ -73,6 +78,9 @@ class PartListing {
   final PartCategory category;
   final PartCondition condition;
   final int priceInr;
+  final int quantity;
+  final String partNumber;
+  final ListingAvailability availability;
   final List<String> compatibleModels;
 
   /// Protected location: only approximate area/zone, never exact street address.
@@ -104,6 +112,9 @@ class PartListing {
         'category': category.name,
         'condition': condition.name,
         'priceInr': priceInr,
+        'quantity': quantity,
+        'partNumber': partNumber,
+        'availability': availability.name,
         'compatibleModels': compatibleModels,
         'approxArea': approxArea,
         'approxDistanceKm': approxDistanceKm,
@@ -131,6 +142,12 @@ class PartListing {
           orElse: () => PartCondition.good,
         ),
         priceInr: json['priceInr'] as int,
+        quantity: (json['quantity'] as int?) ?? 1,
+        partNumber: (json['partNumber'] as String?) ?? '',
+        availability: ListingAvailability.values.firstWhere(
+          (e) => e.name == json['availability'],
+          orElse: () => ListingAvailability.available,
+        ),
         compatibleModels: List<String>.from(json['compatibleModels'] as List),
         approxArea: json['approxArea'] as String,
         approxDistanceKm: (json['approxDistanceKm'] as num).toDouble(),
