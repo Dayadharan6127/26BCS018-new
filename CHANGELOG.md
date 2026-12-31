@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [730b63f] - 2026-12-31 13:46:44 IST
+
+- **Progression**: `cb60696` --> `597f595` --> `730b63f`
+- **Old Commit Hash**: `cb60696`
+- **New Commit Hash**: `730b63f`
+- **Timestamp (IST)**: `2026-12-31 13:46:44 IST`
+- **Commit Message**: `Optional live marketplace`
+
+### Progression Summary
+Added `Source-Code/lib/services/remote_backend_contract.dart` defining `AuthenticatedMarketplaceBackend`, `BackendAuthSession`, `NotificationPayload`, and `BackendNotConfiguredException`.
+Documented mandatory server-side ownership, access permission, review uniqueness, and PII stripping requirements for live multi-user deployments.
+Added `UnconfiguredBackend` returning `isConfigured => false` and clearly labelling unconfigured runs as local demo mode.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (13/13 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-34.log` captures the optional live marketplace session and staging both updated files.
+It reflects invoking the `/commit` progression skill with the commit message `Optional live marketplace`.
+The committed diff (`remote_backend_contract.dart` and the log file) matches the staged state exactly.
+All backend contract and local-demo boundary updates are now recorded in Git history.
+
+---
+
 ## [cb60696] - 2026-12-31 13:44:03 IST
 
 - **Progression**: `7caeba3` --> `f62f199` --> `cb60696`
