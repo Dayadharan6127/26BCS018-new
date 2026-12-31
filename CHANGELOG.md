@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [85a7492] - 2026-12-31 13:39:04 IST
+
+- **Progression**: `5654f26` --> `8f400f1` --> `85a7492`
+- **Old Commit Hash**: `5654f26`
+- **New Commit Hash**: `85a7492`
+- **Timestamp (IST)**: `2026-12-31 13:39:04 IST`
+- **Commit Message**: `Seller ratings`
+
+### Progression Summary
+Added `Source-Code/lib/services/review_service.dart` with `PickupReview`, `SellerRatingSummary`, and `ReviewService` enforcing one review per completed pickup, computing seller average ratings, supporting review reporting, and labelling sample reviews.
+Added `Source-Code/test/review_service_test.dart` covering duplicate blocking, uncompleted-pickup rejection, average calculation, and review reporting.
+Included the pickup reservation guards and automatic availability sync in `marketplace_controller.dart` and `part_detail_screen.dart`.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (10/10 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-34.log` captures the pickup workflow and seller ratings sessions plus staging all 5 files.
+It reflects invoking the `/commit` progression skill with the commit message `Seller ratings`.
+The committed diff across controller, detail screen, review service, unit tests, and log file matches the staged state exactly.
+All pickup reservation and seller rating updates are now recorded in Git history.
+
+---
+
 ## [5654f26] - 2026-12-31 13:27:47 IST
 
 - **Progression**: `69c938f` --> `dde79ac` --> `5654f26`
