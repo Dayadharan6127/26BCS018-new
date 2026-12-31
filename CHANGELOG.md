@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3ae75c9] - 2026-12-31 14:14:15 IST
+
+- **Progression**: `d3084ad` --> `52d18ff` --> `3ae75c9`
+- **Old Commit Hash**: `d3084ad`
+- **New Commit Hash**: `3ae75c9`
+- **Timestamp (IST)**: `2026-12-31 14:14:15 IST`
+- **Commit Message**: `Physical device testing`
+
+### Progression Summary
+Checked for connected Android devices via `adb devices -l`; no physical Android device was attached.
+Documented honestly that real-device tests for camera/gallery, search filters, saved listings, pickup reminders, and offline persistence were not performed.
+Noted that real backend synchronisation was skipped because no live backend is configured.
+Committed the staged keylogger session logs `2026-12-31__13-00-34.log` and `2026-12-31__14-01-21.log`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__14-01-21.log` and `2026-12-31__13-00-34.log` capture the physical device testing check and staging both logs.
+They reflect invoking the `/commit` progression skill with the commit message `Physical device testing`.
+Only the two log files were staged (`+16` insertions), matching the read-only device check performed in this stage.
+No application source files were modified in this commit.
+
+---
+
 ## [d3084ad] - 2026-12-31 14:12:11 IST
 
 - **Progression**: `2b7546b` --> `908cc28` --> `d3084ad`
