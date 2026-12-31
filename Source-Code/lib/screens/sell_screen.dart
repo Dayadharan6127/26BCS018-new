@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/marketplace_models.dart';
 import '../providers/marketplace_controller.dart';
+import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/price_tag.dart';
 
 class SellScreen extends StatefulWidget {
   const SellScreen({super.key, required this.controller});
@@ -17,6 +19,7 @@ class _SellScreenState extends State<SellScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
+  final _defectsController = TextEditingController();
   final _priceController = TextEditingController();
   final _modelsController = TextEditingController();
   final _areaController = TextEditingController();
@@ -24,18 +27,55 @@ class _SellScreenState extends State<SellScreen> {
   VehicleType _vehicleType = VehicleType.car;
   PartCategory _category = PartCategory.brakes;
   PartCondition _condition = PartCondition.good;
+  String _availability = 'Available';
+  String? _editingListingId;
+  int _demoPhotoCount = 1;
+  final Set<String> _draftTitles = {};
 
   @override
   void dispose() {
     _titleController.dispose();
     _descController.dispose();
+    _defectsController.dispose();
     _priceController.dispose();
     _modelsController.dispose();
     _areaController.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  void _clearForm() {
+    _titleController.clear();
+    _descController.clear();
+    _defectsController.clear();
+    _priceController.clear();
+    _modelsController.clear();
+    _areaController.clear();
+    setState(() {
+      _vehicleType = VehicleType.car;
+      _category = PartCategory.brakes;
+      _condition = PartCondition.good;
+      _availability = 'Available';
+      _editingListingId = null;
+      _demoPhotoCount = 1;
+    });
+  }
+
+  void _loadForEdit(PartListing item) {
+    _titleController.text = item.title;
+    _descController.text = item.description;
+    _priceController.text = item.priceInr.toString();
+    _modelsController.text = item.compatibleModels.join(', ');
+    _areaController.text = item.approxArea;
+    setState(() {
+      _vehicleType = item.vehicleType;
+      _category = item.category;
+      _condition = item.condition;
+      _availability = 'Available';
+      _editingListingId = item.id;
+    });
+  }
+
+  Future<void> _submit({required bool asDraft}) async {
     if (!_formKey.currentState!.validate()) return;
     final models = _modelsController.text
         .split(',')
@@ -43,9 +83,22 @@ class _SellScreenState extends State<SellScreen> {
         .where((s) => s.isNotEmpty)
         .toList();
 
+    final notes = [
+      if (asDraft) '[DRAFT]',
+      'Availability: $_availability',
+      if (_defectsController.text.trim().isNotEmpty)
+        'Known defects: ${_defectsController.text.trim()}',
+      if (_descController.text.trim().isNotEmpty) _descController.text.trim(),
+    ].join('\n');
+
+    if (_editingListingId != null) {
+      await widget.controller.deleteListing(_editingListingId!);
+    }
+
+    final title = _titleController.text.trim();
     await widget.controller.createListing(
-      title: _titleController.text,
-      description: _descController.text,
+      title: asDraft && !title.startsWith('[Draft] ') ? '[Draft] $title' : title,
+      description: notes,
       vehicleType: _vehicleType,
       category: _category,
       condition: _condition,
@@ -54,16 +107,38 @@ class _SellScreenState extends State<SellScreen> {
       approxArea: _areaController.text,
     );
 
-    _titleController.clear();
-    _descController.clear();
-    _priceController.clear();
-    _modelsController.clear();
-    _areaController.clear();
+    if (asDraft) _draftTitles.add(title);
+    final wasEditing = _editingListingId != null;
+    _clearForm();
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Demo listing published locally!')),
+        SnackBar(
+          content: Text(
+            asDraft
+                ? 'Draft saved locally.'
+                : (wasEditing ? 'Listing updated!' : 'Demo listing published locally!'),
+          ),
+        ),
       );
+    }
+  }
+
+  Future<void> _confirmDelete(PartListing item) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Listing?'),
+        content: Text('Remove "${item.title}" from your local demo listings?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await widget.controller.deleteListing(item.id);
+      if (_editingListingId == item.id) _clearForm();
     }
   }
 
@@ -75,44 +150,97 @@ class _SellScreenState extends State<SellScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Sell a Part')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
         children: [
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'Create Listing (Demo Mode)',
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _editingListingId == null ? 'Guided Listing Form' : 'Edit Listing',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                        if (_editingListingId != null)
+                          TextButton(onPressed: _clearForm, child: const Text('Cancel Edit')),
+                      ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Enter only an approximate neighborhood zone — never your full street address or phone number.',
+                      'Enter only an approximate zone — never your full address or phone number.',
                       style: theme.textTheme.bodySmall,
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: AppSpacing.md),
+
+                    // Photo preview strip (offline demo placeholders)
+                    Text('Photos (Demo Previews)', style: theme.textTheme.labelLarge),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      height: 76,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          ...List.generate(
+                            _demoPhotoCount,
+                            (i) => Container(
+                              width: 76,
+                              margin: const EdgeInsets.only(right: AppSpacing.sm),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.photo_outlined, color: theme.colorScheme.primary),
+                                  Text('Photo ${i + 1}', style: theme.textTheme.labelSmall),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (_demoPhotoCount < 4)
+                            InkWell(
+                              borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+                              onTap: () => setState(() => _demoPhotoCount++),
+                              child: Container(
+                                width: 76,
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: theme.colorScheme.outline),
+                                  borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+                                ),
+                                child: const Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.add_a_photo_outlined, size: 20),
+                                    Text('Add', style: TextStyle(fontSize: 11)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+
                     TextFormField(
                       controller: _titleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Part Title',
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: const InputDecoration(labelText: 'Part Title'),
                       validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter a title' : null,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     Row(
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<VehicleType>(
                             initialValue: _vehicleType,
-                            decoration: const InputDecoration(
-                              labelText: 'Vehicle',
-                              border: OutlineInputBorder(),
-                            ),
+                            decoration: const InputDecoration(labelText: 'Vehicle'),
                             items: const [
                               DropdownMenuItem(value: VehicleType.car, child: Text('Car')),
                               DropdownMenuItem(value: VehicleType.bike, child: Text('Bike')),
@@ -122,14 +250,11 @@ class _SellScreenState extends State<SellScreen> {
                             },
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: DropdownButtonFormField<PartCategory>(
                             initialValue: _category,
-                            decoration: const InputDecoration(
-                              labelText: 'Category',
-                              border: OutlineInputBorder(),
-                            ),
+                            decoration: const InputDecoration(labelText: 'Category'),
                             items: PartCategory.values
                                 .map((c) => DropdownMenuItem(value: c, child: Text(categoryLabel(c))))
                                 .toList(),
@@ -140,16 +265,13 @@ class _SellScreenState extends State<SellScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     Row(
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<PartCondition>(
                             initialValue: _condition,
-                            decoration: const InputDecoration(
-                              labelText: 'Condition',
-                              border: OutlineInputBorder(),
-                            ),
+                            decoration: const InputDecoration(labelText: 'Condition'),
                             items: PartCondition.values
                                 .map((c) => DropdownMenuItem(value: c, child: Text(conditionLabel(c))))
                                 .toList(),
@@ -158,7 +280,7 @@ class _SellScreenState extends State<SellScreen> {
                             },
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: TextFormField(
                             controller: _priceController,
@@ -166,7 +288,6 @@ class _SellScreenState extends State<SellScreen> {
                             decoration: const InputDecoration(
                               labelText: 'Price (INR)',
                               prefixText: '₹ ',
-                              border: OutlineInputBorder(),
                             ),
                             validator: (v) {
                               final parsed = int.tryParse(v?.trim() ?? '');
@@ -177,66 +298,116 @@ class _SellScreenState extends State<SellScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
+                    DropdownButtonFormField<String>(
+                      initialValue: _availability,
+                      decoration: const InputDecoration(labelText: 'Availability'),
+                      items: const [
+                        DropdownMenuItem(value: 'Available', child: Text('Available')),
+                        DropdownMenuItem(value: 'Reserved', child: Text('Reserved')),
+                        DropdownMenuItem(value: 'Sold', child: Text('Sold')),
+                      ],
+                      onChanged: (v) {
+                        if (v != null) setState(() => _availability = v);
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
                     TextFormField(
                       controller: _modelsController,
                       decoration: const InputDecoration(
                         labelText: 'Compatible Models (comma-separated)',
                         hintText: 'e.g. Hyundai i20, Hyundai Venue',
-                        border: OutlineInputBorder(),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     TextFormField(
                       controller: _areaController,
                       decoration: const InputDecoration(
                         labelText: 'Approximate Area / Zone',
                         hintText: 'e.g. HSR Layout Zone',
-                        border: OutlineInputBorder(),
                       ),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter an approximate zone' : null,
+                      validator: (v) =>
+                          (v == null || v.trim().isEmpty) ? 'Enter an approximate zone' : null,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _defectsController,
+                      decoration: const InputDecoration(
+                        labelText: 'Known Defects (optional)',
+                        hintText: 'e.g. Minor surface scratch on edge',
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
                     TextFormField(
                       controller: _descController,
                       maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Condition Notes',
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: const InputDecoration(labelText: 'Description / Notes'),
                     ),
-                    const SizedBox(height: 14),
-                    FilledButton.icon(
-                      onPressed: _submit,
-                      icon: const Icon(Icons.add_circle_outline),
-                      label: const Text('Publish Demo Listing'),
+                    const SizedBox(height: AppSpacing.lg),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _submit(asDraft: true),
+                            icon: const Icon(Icons.save_outlined),
+                            label: const Text('Save Draft'),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () => _submit(asDraft: false),
+                            icon: Icon(_editingListingId == null ? Icons.publish : Icons.check),
+                            label: Text(_editingListingId == null ? 'Publish' : 'Update'),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          Text(
-            'My Listings (${myListings.length})',
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xl),
+          Text('My Listings (${myListings.length})', style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
           if (myListings.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 20),
               child: Text('You have no active listings yet.'),
             )
           else
-            ...myListings.map((item) => Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: ListTile(
-                    title: Text(item.title),
-                    subtitle: Text('${formatInr(item.priceInr)} • ${item.approxArea}'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Remove listing',
-                      onPressed: () => widget.controller.deleteListing(item.id),
+            ...myListings.map((item) => Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Card(
+                    child: ListTile(
+                      title: Text(item.title),
+                      subtitle: Row(
+                        children: [
+                          PriceTag(amountInr: item.priceInr),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              item.approxArea,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      trailing: Wrap(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined),
+                            tooltip: 'Edit listing',
+                            onPressed: () => _loadForEdit(item),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            tooltip: 'Delete listing',
+                            onPressed: () => _confirmDelete(item),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 )),
