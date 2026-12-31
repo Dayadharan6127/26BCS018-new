@@ -2,19 +2,35 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/marketplace_models.dart';
 import '../providers/marketplace_controller.dart';
+import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/demo_data_banner.dart';
+import '../widgets/price_tag.dart';
 import 'part_detail_screen.dart';
 
-class BrowseScreen extends StatelessWidget {
+class BrowseScreen extends StatefulWidget {
   const BrowseScreen({super.key, required this.controller});
 
   final MarketplaceController controller;
 
   @override
+  State<BrowseScreen> createState() => _BrowseScreenState();
+}
+
+class _BrowseScreenState extends State<BrowseScreen> {
+  String? _selectedArea;
+
+  @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
     final theme = Theme.of(context);
-    final listings = controller.filteredListings;
     final activeVehicle = controller.activeVehicle;
+    final areas = controller.allListings.map((l) => l.approxArea).toSet().toList()..sort();
+
+    final listings = controller.filteredListings
+        .where((l) => _selectedArea == null || l.approxArea == _selectedArea)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     return Scaffold(
       appBar: AppBar(
@@ -22,10 +38,14 @@ class BrowseScreen extends StatelessWidget {
         actions: [
           if (controller.isDemoMode)
             Padding(
-              padding: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.only(right: AppSpacing.md),
               child: Chip(
                 visualDensity: VisualDensity.compact,
-                avatar: Icon(Icons.science_outlined, size: 16, color: theme.colorScheme.onSecondaryContainer),
+                avatar: Icon(
+                  Icons.science_outlined,
+                  size: 16,
+                  color: theme.colorScheme.onSecondaryContainer,
+                ),
                 label: const Text('Demo Data'),
                 backgroundColor: theme.colorScheme.secondaryContainer,
                 side: BorderSide.none,
@@ -34,47 +54,45 @@ class BrowseScreen extends StatelessWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xl),
         children: [
-          // Clearly labelled fictional demo data + privacy notice
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.verified_user_outlined, size: 20, color: theme.colorScheme.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Fictional local demo data. Seller contacts & exact addresses stay hidden until a pickup is accepted.',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
+          const DemoDataBanner(),
+          const SizedBox(height: AppSpacing.md),
 
-          // Search bar
+          // Search by part name, part number, model, or zone
           TextField(
             onChanged: controller.setSearchQuery,
-            decoration: InputDecoration(
-              hintText: 'Search brake pads, visor, Hyundai i20...',
-              prefixIcon: const Icon(Icons.search),
-              filled: true,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: const InputDecoration(
+              hintText: 'Search part name, part number, or model...',
+              prefixIcon: Icon(Icons.search),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
-          // Vehicle type & fitment filters
+          // Active vehicle selector
+          if (controller.garage.isNotEmpty) ...[
+            DropdownButtonFormField<String>(
+              initialValue: activeVehicle?.id,
+              decoration: const InputDecoration(
+                labelText: 'Active Vehicle (Fitment Check)',
+                prefixIcon: Icon(Icons.directions_car_outlined),
+              ),
+              items: controller.garage
+                  .map(
+                    (v) => DropdownMenuItem(
+                      value: v.id,
+                      child: Text(v.displayName, overflow: TextOverflow.ellipsis),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (id) {
+                if (id != null) controller.selectActiveVehicle(id);
+              },
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+
+          // Vehicle type & fitment filter chips
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -84,7 +102,7 @@ class BrowseScreen extends StatelessWidget {
                   selected: controller.selectedVehicleType == null,
                   onSelected: (_) => controller.setVehicleType(null),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 FilterChip(
                   avatar: const Icon(Icons.directions_car_outlined, size: 18),
                   label: const Text('Car'),
@@ -93,7 +111,7 @@ class BrowseScreen extends StatelessWidget {
                     controller.selectedVehicleType == VehicleType.car ? null : VehicleType.car,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 FilterChip(
                   avatar: const Icon(Icons.two_wheeler_outlined, size: 18),
                   label: const Text('Bike'),
@@ -103,7 +121,7 @@ class BrowseScreen extends StatelessWidget {
                   ),
                 ),
                 if (activeVehicle != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   FilterChip(
                     avatar: const Icon(Icons.check_circle_outline, size: 18),
                     label: Text('Fits ${activeVehicle.model}'),
@@ -114,16 +132,45 @@ class BrowseScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
 
-          // Part category chips
+          // Nearby-area filters (approximate zone only)
+          if (areas.isNotEmpty) ...[
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  const Icon(Icons.location_on_outlined, size: 18),
+                  const SizedBox(width: AppSpacing.xs),
+                  ChoiceChip(
+                    label: const Text('Any Area'),
+                    selected: _selectedArea == null,
+                    onSelected: (_) => setState(() => _selectedArea = null),
+                  ),
+                  ...areas.map((area) => Padding(
+                        padding: const EdgeInsets.only(left: AppSpacing.sm),
+                        child: ChoiceChip(
+                          label: Text(area),
+                          selected: _selectedArea == area,
+                          onSelected: (_) => setState(
+                            () => _selectedArea = _selectedArea == area ? null : area,
+                          ),
+                        ),
+                      )),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+
+          // Product categories
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: PartCategory.values.map((category) {
                 final isSelected = controller.selectedCategory == category;
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: ChoiceChip(
                     label: Text(categoryLabel(category)),
                     selected: isSelected,
@@ -133,7 +180,23 @@ class BrowseScreen extends StatelessWidget {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
+
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Recently Listed Parts',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              Text(
+                '${listings.length} item${listings.length == 1 ? '' : 's'}',
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
 
           if (listings.isEmpty)
             Padding(
@@ -141,11 +204,11 @@ class BrowseScreen extends StatelessWidget {
               child: Column(
                 children: [
                   Icon(Icons.inventory_2_outlined, size: 48, color: theme.colorScheme.outline),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   Text('No matching parts found', style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Try clearing filters or switching your active vehicle in Garage.',
+                    'Try clearing filters or switching your active vehicle.',
                     style: theme.textTheme.bodySmall,
                     textAlign: TextAlign.center,
                   ),
@@ -187,88 +250,88 @@ class _ListingCard extends StatelessWidget {
     final theme = Theme.of(context);
     final fits = listing.fitsVehicle(activeVehicle);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+                      ),
+                      child: Icon(
+                        listing.vehicleType == VehicleType.car
+                            ? Icons.directions_car
+                            : Icons.two_wheeler,
+                        color: theme.colorScheme.primary,
+                      ),
                     ),
-                    child: Icon(
-                      listing.vehicleType == VehicleType.car
-                          ? Icons.directions_car
-                          : Icons.two_wheeler,
-                      color: theme.colorScheme.primary,
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(listing.title, style: theme.textTheme.titleMedium),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${categoryLabel(listing.category)} • ${conditionLabel(listing.condition)}',
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          listing.title,
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${categoryLabel(listing.category)} • ${conditionLabel(listing.condition)}',
-                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    formatInr(listing.priceInr),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  if (fits)
+                    PriceTag(amountInr: listing.priceInr),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    if (listing.isDemoData)
+                      Chip(
+                        visualDensity: VisualDensity.compact,
+                        label: const Text('Fictional Demo'),
+                        side: BorderSide.none,
+                        backgroundColor: theme.colorScheme.secondaryContainer,
+                      ),
+                    if (fits)
+                      Chip(
+                        visualDensity: VisualDensity.compact,
+                        avatar: const Icon(Icons.check_circle, size: 16, color: Colors.green),
+                        label: Text('Fits ${activeVehicle!.model}'),
+                        side: BorderSide.none,
+                        backgroundColor: Colors.green.withValues(alpha: 0.12),
+                      ),
+                    if (listing.isMine)
+                      Chip(
+                        visualDensity: VisualDensity.compact,
+                        label: const Text('Your Listing'),
+                        side: BorderSide.none,
+                        backgroundColor: theme.colorScheme.tertiaryContainer,
+                      ),
                     Chip(
                       visualDensity: VisualDensity.compact,
-                      avatar: const Icon(Icons.check_circle, size: 16, color: Colors.green),
-                      label: Text('Fits ${activeVehicle!.model}'),
+                      avatar: const Icon(Icons.location_on_outlined, size: 16),
+                      label: Text('${listing.approxArea} (~${listing.approxDistanceKm.toStringAsFixed(1)} km)'),
                       side: BorderSide.none,
-                      backgroundColor: Colors.green.withValues(alpha: 0.12),
                     ),
-                  if (listing.isMine)
-                    Chip(
-                      visualDensity: VisualDensity.compact,
-                      label: const Text('Your Listing'),
-                      side: BorderSide.none,
-                      backgroundColor: theme.colorScheme.tertiaryContainer,
-                    ),
-                  Chip(
-                    visualDensity: VisualDensity.compact,
-                    avatar: const Icon(Icons.location_on_outlined, size: 16),
-                    label: Text('${listing.approxArea} (~${listing.approxDistanceKm.toStringAsFixed(1)} km)'),
-                    side: BorderSide.none,
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
