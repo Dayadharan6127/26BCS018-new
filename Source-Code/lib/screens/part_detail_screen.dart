@@ -299,7 +299,7 @@ class PartDetailScreen extends StatelessWidget {
               FilledButton(
                 onPressed: () async {
                   final price = int.tryParse(offerController.text.trim()) ?? listing.priceInr;
-                  await controller.sendPickupRequest(
+                  final error = await controller.sendPickupRequest(
                     listing: listing,
                     offeredPriceInr: price,
                     preferredWindow: selectedWindow,
@@ -308,7 +308,11 @@ class PartDetailScreen extends StatelessWidget {
                   if (ctx.mounted) {
                     Navigator.of(ctx).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Pickup request sent! Check the Requests tab.')),
+                      SnackBar(
+                        content: Text(
+                          error ?? 'Pickup request sent! Check the Requests tab.',
+                        ),
+                      ),
                     );
                   }
                 },
