@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ac2bd2c] - 2026-12-31 12:43:31 IST
+
+- **Progression**: `241cc2b` --> `d243d75` --> `ac2bd2c`
+- **Old Commit Hash**: `241cc2b`
+- **New Commit Hash**: `ac2bd2c`
+- **Timestamp (IST)**: `2026-12-31 12:43:31 IST`
+- **Commit Message**: `Listing details`
+
+### Progression Summary
+Updated `Source-Code/lib/screens/part_detail_screen.dart` with a horizontal demo photo gallery, semantic INR `PriceTag`, and condition/demo chips.
+Added a Specification & Verification Status card distinguishing seller-declared fields (manufacturer part number, condition) from catalog-matched fitment and verified demo profiles.
+Included compatible vehicle models and the privacy-protected seller card with masked alias, rating, and approximate pickup area.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (4/4 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-21.log` captures the listing details session and staging both updated files.
+It reflects invoking the `/commit` progression skill with the commit message `Listing details`.
+The committed diff (`part_detail_screen.dart` and the log file) matches the staged state exactly.
+All verification status and demo gallery updates are now recorded in Git history.
+
+---
+
 ## [241cc2b] - 2026-12-31 12:40:17 IST
 
 - **Progression**: `b0d626b` --> `cf1d6df` --> `241cc2b`
