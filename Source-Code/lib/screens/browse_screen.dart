@@ -56,8 +56,20 @@ class BrowseScreen extends StatefulWidget {
   State<BrowseScreen> createState() => _BrowseScreenState();
 }
 
+enum _SortOption { relevance, priceLowHigh, priceHighLow }
+
 class _BrowseScreenState extends State<BrowseScreen> {
   String? _selectedArea;
+  final _manualAreaController = TextEditingController();
+  PartCondition? _selectedCondition;
+  int? _maxPriceInr;
+  _SortOption _sortOption = _SortOption.relevance;
+
+  @override
+  void dispose() {
+    _manualAreaController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,12 +94,28 @@ class _BrowseScreenState extends State<BrowseScreen> {
       if (_selectedArea != null && item.approxArea != _selectedArea) {
         return false;
       }
+      final manualArea = _manualAreaController.text.trim().toLowerCase();
+      if (manualArea.isNotEmpty && !item.approxArea.toLowerCase().contains(manualArea)) {
+        return false;
+      }
+      if (_selectedCondition != null && item.condition != _selectedCondition) {
+        return false;
+      }
+      if (_maxPriceInr != null && item.priceInr > _maxPriceInr!) {
+        return false;
+      }
       if (query.isNotEmpty && _matchKindForQuery(item, query) == null) {
         return false;
       }
       return true;
     }).toList()
       ..sort((a, b) {
+        if (_sortOption == _SortOption.priceLowHigh) {
+          return a.priceInr.compareTo(b.priceInr);
+        }
+        if (_sortOption == _SortOption.priceHighLow) {
+          return b.priceInr.compareTo(a.priceInr);
+        }
         if (query.isNotEmpty) {
           final ma = _matchKindForQuery(a, query)?.index ?? 99;
           final mb = _matchKindForQuery(b, query)?.index ?? 99;
@@ -244,6 +272,59 @@ class _BrowseScreenState extends State<BrowseScreen> {
               }).toList(),
             ),
           ),
+          const SizedBox(height: AppSpacing.sm),
+
+          // Condition & max price filters
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ChoiceChip(
+                  label: const Text('Any Condition'),
+                  selected: _selectedCondition == null,
+                  onSelected: (_) => setState(() => _selectedCondition = null),
+                ),
+                ...PartCondition.values.map((c) => Padding(
+                      padding: const EdgeInsets.only(left: AppSpacing.sm),
+                      child: ChoiceChip(
+                        label: Text(conditionLabel(c)),
+                        selected: _selectedCondition == c,
+                        onSelected: (_) =>
+                            setState(() => _selectedCondition = _selectedCondition == c ? null : c),
+                      ),
+                    )),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final cap in <int?>[null, 2000, 3500, 5000])
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: ChoiceChip(
+                      label: Text(cap == null ? 'Any Price' : '≤ ₹$cap'),
+                      selected: _maxPriceInr == cap,
+                      onSelected: (_) => setState(() => _maxPriceInr = cap),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+
+          // Manual area entry (no precise GPS permission required)
+          TextField(
+            controller: _manualAreaController,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              labelText: 'Manual Area Filter (optional — no GPS required)',
+              hintText: 'e.g. Indiranagar, HSR Layout',
+              prefixIcon: Icon(Icons.edit_location_alt_outlined),
+            ),
+          ),
           const SizedBox(height: AppSpacing.lg),
 
           Row(
@@ -254,9 +335,17 @@ class _BrowseScreenState extends State<BrowseScreen> {
                   style: theme.textTheme.titleMedium,
                 ),
               ),
-              Text(
-                '${listings.length} item${listings.length == 1 ? '' : 's'}',
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+              DropdownButton<_SortOption>(
+                value: _sortOption,
+                underline: const SizedBox.shrink(),
+                items: const [
+                  DropdownMenuItem(value: _SortOption.relevance, child: Text('Sort: Relevance')),
+                  DropdownMenuItem(value: _SortOption.priceLowHigh, child: Text('Price: Low → High')),
+                  DropdownMenuItem(value: _SortOption.priceHighLow, child: Text('Price: High → Low')),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _sortOption = v);
+                },
               ),
             ],
           ),
