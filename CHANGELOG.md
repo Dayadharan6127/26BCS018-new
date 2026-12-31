@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8f5c086] - 2026-12-31 12:51:53 IST
+
+- **Progression**: `a5979f8` --> `7170d0b` --> `8f5c086`
+- **Old Commit Hash**: `a5979f8`
+- **New Commit Hash**: `8f5c086`
+- **Timestamp (IST)**: `2026-12-31 12:51:53 IST`
+- **Commit Message**: `Local database`
+
+### Progression Summary
+Added `Source-Code/lib/services/sqlite_schema.dart` defining the relational SQLite schema (`spareswap.db` v1) for `users`, `vehicles`, `listings`, `vehicle_fitment`, `photos`, `pickup_requests`, and `reviews`.
+Configured `FOREIGN KEY ... ON DELETE CASCADE` constraints, `CHECK` rules, `PRAGMA foreign_keys = ON;`, and `PRAGMA foreign_key_check;`.
+Added a versioned `migrations` map to support future schema upgrades cleanly.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (4/4 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-21.log` captures the local database session and staging both updated files.
+It reflects invoking the `/commit` progression skill with the commit message `Local database`.
+The committed diff (`sqlite_schema.dart` and the log file) matches the staged state exactly.
+All local database schema updates are now recorded in Git history.
+
+---
+
 ## [a5979f8] - 2026-12-31 12:48:52 IST
 
 - **Progression**: `16df99e` --> `eee6a1b` --> `a5979f8`
