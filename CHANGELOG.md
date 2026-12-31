@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [cb60696] - 2026-12-31 13:44:03 IST
+
+- **Progression**: `7caeba3` --> `f62f199` --> `cb60696`
+- **Old Commit Hash**: `7caeba3`
+- **New Commit Hash**: `cb60696`
+- **Timestamp (IST)**: `2026-12-31 13:44:03 IST`
+- **Commit Message**: `Marketplace safeguards`
+
+### Progression Summary
+Added `Source-Code/lib/services/safety_moderation_service.dart` with reporting/blocking controls for users and listings, `ModerationStatus` review states (`active`, `underReview`, `removed`), and the zero-tolerance stolen/counterfeit goods policy.
+Added `isSafetyCritical()` flagging `brakes`, `suspension`, and `wheels` with an explicit disclaimer that SpareSwap does not certify safety or roadworthiness.
+Added `Source-Code/test/safety_moderation_service_test.dart` covering report transitions, blocking, and safety-critical category flags.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (13/13 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-34.log` captures the marketplace safeguards session and staging all 3 files.
+It reflects invoking the `/commit` progression skill with the commit message `Marketplace safeguards`.
+The committed diff (`safety_moderation_service.dart`, `safety_moderation_service_test.dart`, and the log file) matches the staged state exactly.
+All trust, safety, and moderation updates are now recorded in Git history.
+
+---
+
 ## [7caeba3] - 2026-12-31 13:41:48 IST
 
 - **Progression**: `85a7492` --> `7280658` --> `7caeba3`
