@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3954faf] - 2026-12-31 14:17:10 IST
+
+- **Progression**: `3ae75c9` --> `32fc0d2` --> `3954faf`
+- **Old Commit Hash**: `3ae75c9`
+- **New Commit Hash**: `3954faf`
+- **Timestamp (IST)**: `2026-12-31 14:17:10 IST`
+- **Commit Message**: `Release APK and documentation`
+
+### Progression Summary
+Updated `README.md` with SpareSwap's complete overview, features, technology stack, setup instructions, demo scope, test summary (`21/21` passing), and known limitations.
+Replaced all template placeholders so documentation accurately reflects the implemented Flutter prototype.
+Started `flutter build apk --release` in the background to generate the release APK (`apk/SpareSwap.apk`).
+Committed the staged `README.md` and `setup/keylogger/Windows/logs/2026-12-31__14-01-21.log` updates.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__14-01-21.log` captures the release APK/documentation session and staging both files.
+It reflects invoking the `/commit` progression skill with the commit message `Release APK and documentation`.
+The committed diff (`README.md` and the log file) matches the staged state exactly.
+The APK build (`task-627`) was still compiling in the background at commit time.
+
+---
+
 ## [3ae75c9] - 2026-12-31 14:14:15 IST
 
 - **Progression**: `d3084ad` --> `52d18ff` --> `3ae75c9`
