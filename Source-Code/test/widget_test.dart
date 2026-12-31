@@ -1,13 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:rainwater_calculator/app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  testWidgets('SpareSwap renders browse screen with demo data banner', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const SpareSwapApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('SpareSwap'), findsOneWidget);
+    expect(find.text('Demo Data'), findsOneWidget);
+    expect(find.text('OEM Front Brake Disc Rotor Set'), findsOneWidget);
   });
 }

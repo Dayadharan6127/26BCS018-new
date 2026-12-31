@@ -1,50 +1,102 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'providers/marketplace_controller.dart';
+import 'screens/browse_screen.dart';
+import 'screens/garage_screen.dart';
+import 'screens/requests_screen.dart';
+import 'screens/sell_screen.dart';
+import 'services/local_demo_repository.dart';
+import 'services/marketplace_repository.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class SpareSwapApp extends StatefulWidget {
+  const SpareSwapApp({super.key, this.repository});
+
+  /// Inject a live backend implementation here when moving past local demo mode.
+  final MarketplaceRepository? repository;
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<SpareSwapApp> createState() => _SpareSwapAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+class _SpareSwapAppState extends State<SpareSwapApp> {
+  late final MarketplaceController _controller;
   int _selectedIndex = 0;
 
   @override
-  Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
+  void initState() {
+    super.initState();
+    _controller = MarketplaceController(widget.repository ?? LocalDemoRepository());
+    _controller.loadAll();
+  }
 
-    return MaterialApp(
-      title: 'RainWater Calculator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
-      ),
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final destinations = <Widget>[
+          BrowseScreen(controller: _controller),
+          SellScreen(controller: _controller),
+          RequestsScreen(controller: _controller),
+          GarageScreen(controller: _controller),
+        ];
+
+        final pendingCount = _controller.pendingSellerRequestsCount;
+
+        return MaterialApp(
+          title: 'SpareSwap',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.system,
+          home: Scaffold(
+            body: _controller.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : IndexedStack(index: _selectedIndex, children: destinations),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+              destinations: [
+                const NavigationDestination(
+                  icon: Icon(Icons.search_outlined),
+                  selectedIcon: Icon(Icons.search),
+                  label: 'Browse',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.add_box_outlined),
+                  selectedIcon: Icon(Icons.add_box),
+                  label: 'Sell',
+                ),
+                NavigationDestination(
+                  icon: Badge(
+                    isLabelVisible: pendingCount > 0,
+                    label: Text('$pendingCount'),
+                    child: const Icon(Icons.handshake_outlined),
+                  ),
+                  selectedIcon: Badge(
+                    isLabelVisible: pendingCount > 0,
+                    label: Text('$pendingCount'),
+                    child: const Icon(Icons.handshake),
+                  ),
+                  label: 'Requests',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.garage_outlined),
+                  selectedIcon: Icon(Icons.garage),
+                  label: 'Garage',
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
