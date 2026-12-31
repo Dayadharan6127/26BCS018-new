@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7caeba3] - 2026-12-31 13:41:48 IST
+
+- **Progression**: `85a7492` --> `7280658` --> `7caeba3`
+- **Old Commit Hash**: `85a7492`
+- **New Commit Hash**: `7caeba3`
+- **Timestamp (IST)**: `2026-12-31 13:41:48 IST`
+- **Commit Message**: `Buyer tools`
+
+### Progression Summary
+Upgraded `Source-Code/lib/screens/saved_screen.dart` into a Saved & Buyer Tools screen with side-by-side comparison of up to 2 listings (INR price, condition, and approximate pickup area).
+Added warning chips flagging listings with unspecified part numbers, `Fair` condition, or defects/leaks/scratches mentioned in the description.
+Added buyer compatibility notes and a 5-item pre-purchase inspection checklist.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (10/10 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-34.log` captures the buyer tools session and staging both updated files.
+It reflects invoking the `/commit` progression skill with the commit message `Buyer tools`.
+The committed diff (`saved_screen.dart` and the log file) matches the staged state exactly.
+All buyer comparison and inspection tool updates are now recorded in Git history.
+
+---
+
 ## [85a7492] - 2026-12-31 13:39:04 IST
 
 - **Progression**: `5654f26` --> `8f400f1` --> `85a7492`
