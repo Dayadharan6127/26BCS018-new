@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c5b0812] - 2026-12-31 13:15:38 IST
+
+- **Progression**: `71fdcb7` --> `0382db1` --> `c5b0812`
+- **Old Commit Hash**: `71fdcb7`
+- **New Commit Hash**: `c5b0812`
+- **Timestamp (IST)**: `2026-12-31 13:15:38 IST`
+- **Commit Message**: `Photo management`
+
+### Progression Summary
+Added `Source-Code/lib/services/photo_service.dart` defining `PhotoService`, `PhotoAttachment`, `PhotoPickResult`, and `LocalDemoPhotoService` with compression, EXIF GPS stripping, permission denial handling, and private app storage paths.
+Updated `Source-Code/lib/screens/sell_screen.dart` to wire camera/gallery selection via a bottom sheet, compressed photo previews with `GPS off` badges, and individual photo deletion.
+Included the staged keylogger session logs `2026-12-31__12-00-21.log` and `2026-12-31__13-00-34.log`.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (4/4 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-34.log` and `2026-12-31__12-00-21.log` capture the photo management session and staging all 4 files.
+They reflect invoking the `/commit` progression skill with the commit message `Photo management`.
+The committed diff (`photo_service.dart`, `sell_screen.dart`, and the two log files) matches the staged state exactly.
+All photo privacy, compression, and storage updates are now recorded in Git history.
+
+---
+
 ## [71fdcb7] - 2026-12-31 12:59:33 IST
 
 - **Progression**: `6213561` --> `82d3d09` --> `71fdcb7`
