@@ -2,11 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/marketplace_models.dart';
 import '../providers/marketplace_controller.dart';
+import '../theme/app_theme.dart';
 
 class GarageScreen extends StatelessWidget {
   const GarageScreen({super.key, required this.controller});
 
   final MarketplaceController controller;
+
+  String _formatVehicleTitle(VehicleProfile v) {
+    final yearPart = v.year > 0 ? '${v.year} ' : '';
+    final variantPart = v.variant.trim().isNotEmpty ? ' • ${v.variant.trim()}' : '';
+    return '$yearPart${v.make} ${v.model}$variantPart';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,63 +21,86 @@ class GarageScreen extends StatelessWidget {
     final activeId = controller.activeVehicle?.id;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Garage & Privacy')),
+      appBar: AppBar(title: const Text('Profile & Garage')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
         children: [
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Saved Vehicles',
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  'Saved Vehicles (${controller.garage.length})',
+                  style: theme.textTheme.titleMedium,
                 ),
               ),
               TextButton.icon(
                 onPressed: () => _showAddVehicleDialog(context),
                 icon: const Icon(Icons.add),
-                label: const Text('Add'),
+                label: const Text('Add Vehicle'),
               ),
             ],
           ),
-          ...controller.garage.map((v) => Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: Icon(
-                    v.type == VehicleType.car ? Icons.directions_car : Icons.two_wheeler,
-                    color: v.id == activeId ? theme.colorScheme.primary : null,
+          Text(
+            'Save multiple cars or bikes. Unknown year, variant, or engine details can be left blank.',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (controller.garage.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Text('No vehicles saved yet. Tap "Add Vehicle" to start fitment checks.'),
+            )
+          else
+            ...controller.garage.map((v) => Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Card(
+                    child: ListTile(
+                      leading: Icon(
+                        v.type == VehicleType.car ? Icons.directions_car : Icons.two_wheeler,
+                        color: v.id == activeId ? theme.colorScheme.primary : null,
+                      ),
+                      title: Text(_formatVehicleTitle(v)),
+                      subtitle: Text(
+                        [
+                          v.type == VehicleType.car ? 'Car' : 'Bike',
+                          v.year > 0 ? '${v.year}' : 'Year unspecified',
+                          v.variant.trim().isNotEmpty ? v.variant.trim() : 'Variant/engine unspecified',
+                          if (v.id == activeId) 'Active',
+                        ].join(' • '),
+                      ),
+                      onTap: () => controller.selectActiveVehicle(v.id),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Remove vehicle',
+                        onPressed: () => controller.removeVehicle(v.id),
+                      ),
+                    ),
                   ),
-                  title: Text(v.displayName),
-                  subtitle: Text(v.id == activeId ? 'Active for fitment checks' : 'Tap to set active'),
-                  onTap: () => controller.selectActiveVehicle(v.id),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => controller.removeVehicle(v.id),
-                  ),
-                ),
-              )),
-          const SizedBox(height: 16),
+                )),
+          const SizedBox(height: AppSpacing.lg),
 
           // Architecture & privacy summary
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Prototype Privacy & Backend Architecture',
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   const Text('• Local-only mode backed by MarketplaceRepository interface.'),
                   const Text('• All demo listings and users are clearly labelled fictional data.'),
-                  const Text('• Contact info & exact street addresses are masked; safe public meetup zones unlock only after request acceptance.'),
+                  const Text(
+                    '• Contact info & exact street addresses are masked; safe public meetup zones unlock only after request acceptance.',
+                  ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           OutlinedButton.icon(
             onPressed: () async {
               await controller.resetDemoData();
@@ -91,7 +121,7 @@ class GarageScreen extends StatelessWidget {
   void _showAddVehicleDialog(BuildContext context) {
     final makeController = TextEditingController();
     final modelController = TextEditingController();
-    final yearController = TextEditingController(text: '2023');
+    final yearController = TextEditingController();
     final variantController = TextEditingController();
     var type = VehicleType.car;
 
@@ -106,7 +136,7 @@ class GarageScreen extends StatelessWidget {
               children: [
                 DropdownButtonFormField<VehicleType>(
                   initialValue: type,
-                  decoration: const InputDecoration(labelText: 'Type'),
+                  decoration: const InputDecoration(labelText: 'Vehicle Type'),
                   items: const [
                     DropdownMenuItem(value: VehicleType.car, child: Text('Car')),
                     DropdownMenuItem(value: VehicleType.bike, child: Text('Bike')),
@@ -115,14 +145,31 @@ class GarageScreen extends StatelessWidget {
                     if (v != null) setState(() => type = v);
                   },
                 ),
-                TextField(controller: makeController, decoration: const InputDecoration(labelText: 'Make (e.g. Honda)')),
-                TextField(controller: modelController, decoration: const InputDecoration(labelText: 'Model (e.g. City)')),
+                const SizedBox(height: AppSpacing.sm),
+                TextField(
+                  controller: makeController,
+                  decoration: const InputDecoration(labelText: 'Make (required, e.g. Honda)'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                TextField(
+                  controller: modelController,
+                  decoration: const InputDecoration(labelText: 'Model (required, e.g. City)'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 TextField(
                   controller: yearController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Year'),
+                  decoration: const InputDecoration(
+                    labelText: 'Year (optional — leave blank if unknown)',
+                  ),
                 ),
-                TextField(controller: variantController, decoration: const InputDecoration(labelText: 'Variant (optional)')),
+                const SizedBox(height: AppSpacing.sm),
+                TextField(
+                  controller: variantController,
+                  decoration: const InputDecoration(
+                    labelText: 'Variant / Engine / Trim (optional)',
+                  ),
+                ),
               ],
             ),
           ),
@@ -131,11 +178,13 @@ class GarageScreen extends StatelessWidget {
             FilledButton(
               onPressed: () async {
                 if (makeController.text.trim().isEmpty || modelController.text.trim().isEmpty) return;
+                // Keep unknown year as 0 rather than guessing a default year.
+                final parsedYear = int.tryParse(yearController.text.trim()) ?? 0;
                 await controller.addVehicle(
                   type: type,
                   make: makeController.text,
                   model: modelController.text,
-                  year: int.tryParse(yearController.text.trim()) ?? 2023,
+                  year: parsedYear,
                   variant: variantController.text,
                 );
                 if (ctx.mounted) Navigator.of(ctx).pop();
