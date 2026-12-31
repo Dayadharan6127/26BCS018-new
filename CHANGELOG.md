@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [71fdcb7] - 2026-12-31 12:59:33 IST
+
+- **Progression**: `6213561` --> `82d3d09` --> `71fdcb7`
+- **Old Commit Hash**: `6213561`
+- **New Commit Hash**: `71fdcb7`
+- **Timestamp (IST)**: `2026-12-31 12:59:33 IST`
+- **Commit Message**: `Part listings`
+
+### Progression Summary
+Added `ListingAvailability` (`available`, `reserved`, `sold`), `quantity`, and `partNumber` to `PartListing` in `marketplace_models.dart` with backward-compatible JSON serialization.
+Added `updateListing()` to `MarketplaceController` so editing preserves each listing's unique ID and notifies all listeners.
+Wired `Quantity`, `Part No.`, and availability states into `sell_screen.dart`, `browse_screen.dart`, and `part_detail_screen.dart`.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (4/4 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-21.log` captures the part listings session and staging all 6 updated files.
+It reflects invoking the `/commit` progression skill with the commit message `Part listings`.
+The committed diff across models, controller, and screens matches the staged state exactly.
+All listing lifecycle updates are now recorded in Git history.
+
+---
+
 ## [6213561] - 2026-12-31 12:56:00 IST
 
 - **Progression**: `8f5c086` --> `5f69be7` --> `6213561`
