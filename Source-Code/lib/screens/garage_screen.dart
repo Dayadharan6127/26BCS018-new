@@ -4,10 +4,19 @@ import '../models/marketplace_models.dart';
 import '../providers/marketplace_controller.dart';
 import '../theme/app_theme.dart';
 
-class GarageScreen extends StatelessWidget {
+class GarageScreen extends StatefulWidget {
   const GarageScreen({super.key, required this.controller});
 
   final MarketplaceController controller;
+
+  @override
+  State<GarageScreen> createState() => _GarageScreenState();
+}
+
+class _GarageScreenState extends State<GarageScreen> {
+  bool _pickupReminders = true;
+  bool _requestAlerts = true;
+  bool _shareContactAfterAcceptance = false;
 
   String _formatVehicleTitle(VehicleProfile v) {
     final yearPart = v.year > 0 ? '${v.year} ' : '';
@@ -17,6 +26,7 @@ class GarageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
     final theme = Theme.of(context);
     final activeId = controller.activeVehicle?.id;
 
@@ -79,6 +89,41 @@ class GarageScreen extends StatelessWidget {
                 )),
           const SizedBox(height: AppSpacing.lg),
 
+          // Notification & privacy preferences
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 4),
+                  child: Text(
+                    'Notifications & Privacy Controls',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                SwitchListTile(
+                  title: const Text('Pickup reminders'),
+                  subtitle: const Text('Remind me before agreed public meetup times'),
+                  value: _pickupReminders,
+                  onChanged: (v) => setState(() => _pickupReminders = v),
+                ),
+                SwitchListTile(
+                  title: const Text('Incoming request alerts'),
+                  subtitle: const Text('Notify when buyers send or update pickup requests'),
+                  value: _requestAlerts,
+                  onChanged: (v) => setState(() => _requestAlerts = v),
+                ),
+                SwitchListTile(
+                  title: const Text('Share contact after acceptance only'),
+                  subtitle: const Text('Home addresses and precise GPS are never shown publicly'),
+                  value: _shareContactAfterAcceptance,
+                  onChanged: (v) => setState(() => _shareContactAfterAcceptance = v),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+
           // Architecture & privacy summary
           Card(
             child: Padding(
@@ -101,6 +146,34 @@ class GarageScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Delete Local Data?'),
+                  content: const Text(
+                    'This clears your local demo changes and resets SpareSwap to its clean initial state.',
+                  ),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+                    FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Delete & Reset')),
+                  ],
+                ),
+              );
+              if (confirmed == true) {
+                await controller.resetDemoData();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Local data cleared and demo reset.')),
+                  );
+                }
+              }
+            },
+            icon: const Icon(Icons.delete_sweep_outlined),
+            label: const Text('Delete My Local Data'),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           OutlinedButton.icon(
             onPressed: () async {
               await controller.resetDemoData();
@@ -180,7 +253,7 @@ class GarageScreen extends StatelessWidget {
                 if (makeController.text.trim().isEmpty || modelController.text.trim().isEmpty) return;
                 // Keep unknown year as 0 rather than guessing a default year.
                 final parsedYear = int.tryParse(yearController.text.trim()) ?? 0;
-                await controller.addVehicle(
+                await widget.controller.addVehicle(
                   type: type,
                   make: makeController.text,
                   model: modelController.text,
