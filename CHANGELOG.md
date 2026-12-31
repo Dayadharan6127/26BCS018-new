@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b96d0cf] - 2026-12-31 13:18:51 IST
+
+- **Progression**: `c5b0812` --> `9e593d5` --> `b96d0cf`
+- **Old Commit Hash**: `c5b0812`
+- **New Commit Hash**: `b96d0cf`
+- **Timestamp (IST)**: `2026-12-31 13:18:51 IST`
+- **Commit Message**: `Part search`
+
+### Progression Summary
+Added `normalizePartNumber()` in `Source-Code/lib/utils/formatters.dart` to strip separators and lowercase manufacturer part numbers for matching while preserving the original string for display.
+Updated `Source-Code/lib/screens/browse_screen.dart` with case-insensitive search across part name, category, description, compatible models, area, and normalised part numbers.
+Sorted exact part-number matches first and added distinct `Exact Part No. Match`, `Partial Part No. Match`, and `PN:` display chips.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (4/4 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-34.log` captures the part search session and staging all 3 updated files.
+It reflects invoking the `/commit` progression skill with the commit message `Part search`.
+The committed diff (`browse_screen.dart`, `formatters.dart`, and the log file) matches the staged state exactly.
+All part-number search and match-clarity updates are now recorded in Git history.
+
+---
+
 ## [c5b0812] - 2026-12-31 13:15:38 IST
 
 - **Progression**: `71fdcb7` --> `0382db1` --> `c5b0812`
