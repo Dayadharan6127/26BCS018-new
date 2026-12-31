@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5654f26] - 2026-12-31 13:27:47 IST
+
+- **Progression**: `69c938f` --> `dde79ac` --> `5654f26`
+- **Old Commit Hash**: `69c938f`
+- **New Commit Hash**: `5654f26`
+- **Timestamp (IST)**: `2026-12-31 13:27:47 IST`
+- **Commit Message**: `Local discovery`
+
+### Progression Summary
+Updated `Source-Code/lib/screens/browse_screen.dart` with condition filters, max price filters (`≤ ₹2000`, `≤ ₹3500`, `≤ ₹5000`), and optional manual area entry without requiring GPS permission.
+Added a sort dropdown supporting `Relevance`, `Price: Low → High`, and `Price: High → Low`.
+Updated `Source-Code/test/widget_test.dart` to scroll to the listing card using `scrollable: find.byType(Scrollable).first`.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (8/8 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-34.log` captures the local discovery session and staging all 3 updated files.
+It reflects invoking the `/commit` progression skill with the commit message `Local discovery`.
+The committed diff (`browse_screen.dart`, `widget_test.dart`, and the log file) matches the staged state exactly.
+All filter, sort, and manual area updates are now recorded in Git history.
+
+---
+
 ## [69c938f] - 2026-12-31 13:24:44 IST
 
 - **Progression**: `b96d0cf` --> `e4758e2` --> `69c938f`
