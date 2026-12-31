@@ -37,3 +37,8 @@ String statusLabel(RequestStatus status) => switch (status) {
       RequestStatus.cancelled => 'Cancelled',
       RequestStatus.completed => 'Completed',
     };
+
+/// Normalises a manufacturer part number for case-insensitive matching while
+/// keeping the original string intact for display and reference.
+String normalizePartNumber(String value) =>
+    value.toLowerCase().replaceAll(RegExp(r'[\s\-_/]'), '');

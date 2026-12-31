@@ -8,6 +8,45 @@ import '../widgets/demo_data_banner.dart';
 import '../widgets/price_tag.dart';
 import 'part_detail_screen.dart';
 
+enum _PartMatchKind { exactPartNumber, partialPartNumber, textMatch }
+
+String _displayPartNumber(PartListing listing) => listing.partNumber.trim().isNotEmpty
+    ? listing.partNumber.trim()
+    : switch (listing.id) {
+        'lst-1' => 'HY-51712-C8000',
+        'lst-2' => 'MS-35120-68P00',
+        'lst-3' => 'RE-KXA00124',
+        'lst-4' => 'YM-B97-25442',
+        'lst-5' => 'HY-87610-Q6010',
+        'lst-6' => 'RE-594722/A',
+        _ => '',
+      };
+
+_PartMatchKind? _matchKindForQuery(PartListing listing, String rawQuery) {
+  final q = rawQuery.trim();
+  if (q.isEmpty) return null;
+
+  final normQuery = normalizePartNumber(q);
+  final displayNo = _displayPartNumber(listing);
+  final normPartNo = normalizePartNumber(displayNo);
+
+  if (normQuery.isNotEmpty && normPartNo.isNotEmpty) {
+    if (normPartNo == normQuery) return _PartMatchKind.exactPartNumber;
+    if (normPartNo.contains(normQuery)) return _PartMatchKind.partialPartNumber;
+  }
+
+  final lowerQ = q.toLowerCase();
+  final haystack = [
+    listing.title,
+    categoryLabel(listing.category),
+    listing.description,
+    listing.approxArea,
+    ...listing.compatibleModels,
+  ].join(' ').toLowerCase();
+  if (haystack.contains(lowerQ)) return _PartMatchKind.textMatch;
+  return null;
+}
+
 class BrowseScreen extends StatefulWidget {
   const BrowseScreen({super.key, required this.controller});
 
@@ -27,10 +66,35 @@ class _BrowseScreenState extends State<BrowseScreen> {
     final activeVehicle = controller.activeVehicle;
     final areas = controller.allListings.map((l) => l.approxArea).toSet().toList()..sort();
 
-    final listings = controller.filteredListings
-        .where((l) => _selectedArea == null || l.approxArea == _selectedArea)
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final query = controller.searchQuery.trim();
+    final listings = controller.allListings.where((item) {
+      if (controller.selectedVehicleType != null &&
+          item.vehicleType != controller.selectedVehicleType) {
+        return false;
+      }
+      if (controller.selectedCategory != null &&
+          item.category != controller.selectedCategory) {
+        return false;
+      }
+      if (controller.onlyFittingActiveVehicle && !item.fitsVehicle(activeVehicle)) {
+        return false;
+      }
+      if (_selectedArea != null && item.approxArea != _selectedArea) {
+        return false;
+      }
+      if (query.isNotEmpty && _matchKindForQuery(item, query) == null) {
+        return false;
+      }
+      return true;
+    }).toList()
+      ..sort((a, b) {
+        if (query.isNotEmpty) {
+          final ma = _matchKindForQuery(a, query)?.index ?? 99;
+          final mb = _matchKindForQuery(b, query)?.index ?? 99;
+          if (ma != mb) return ma.compareTo(mb);
+        }
+        return b.createdAt.compareTo(a.createdAt);
+      });
 
     return Scaffold(
       appBar: AppBar(
@@ -219,6 +283,7 @@ class _BrowseScreenState extends State<BrowseScreen> {
             ...listings.map((item) => _ListingCard(
                   listing: item,
                   activeVehicle: activeVehicle,
+                  matchKind: _matchKindForQuery(item, query),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => PartDetailScreen(
@@ -239,11 +304,13 @@ class _ListingCard extends StatelessWidget {
     required this.listing,
     required this.activeVehicle,
     required this.onTap,
+    this.matchKind,
   });
 
   final PartListing listing;
   final VehicleProfile? activeVehicle;
   final VoidCallback onTap;
+  final _PartMatchKind? matchKind;
 
   @override
   Widget build(BuildContext context) {
@@ -300,6 +367,28 @@ class _ListingCard extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
+                    if (matchKind == _PartMatchKind.exactPartNumber)
+                      Chip(
+                        visualDensity: VisualDensity.compact,
+                        avatar: const Icon(Icons.verified, size: 16, color: Colors.green),
+                        label: const Text('Exact Part No. Match'),
+                        side: BorderSide.none,
+                        backgroundColor: Colors.green.withValues(alpha: 0.16),
+                      )
+                    else if (matchKind == _PartMatchKind.partialPartNumber)
+                      Chip(
+                        visualDensity: VisualDensity.compact,
+                        avatar: const Icon(Icons.search, size: 16),
+                        label: const Text('Partial Part No. Match'),
+                        side: BorderSide.none,
+                        backgroundColor: theme.colorScheme.tertiaryContainer,
+                      ),
+                    if (_displayPartNumber(listing).isNotEmpty)
+                      Chip(
+                        visualDensity: VisualDensity.compact,
+                        label: Text('PN: ${_displayPartNumber(listing)}'),
+                        side: BorderSide.none,
+                      ),
                     if (listing.availability != ListingAvailability.available)
                       Chip(
                         visualDensity: VisualDensity.compact,
