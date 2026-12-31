@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6213561] - 2026-12-31 12:56:00 IST
+
+- **Progression**: `8f5c086` --> `5f69be7` --> `6213561`
+- **Old Commit Hash**: `8f5c086`
+- **New Commit Hash**: `6213561`
+- **Timestamp (IST)**: `2026-12-31 12:56:00 IST`
+- **Commit Message**: `Vehicle profiles`
+
+### Progression Summary
+Updated `Source-Code/lib/screens/garage_screen.dart` to support saving multiple car and bike profiles with explicit optional fields.
+Allowed year and variant/engine/trim details to remain unspecified (`0` displayed as `Year unspecified`) instead of guessing missing values.
+Added a clear empty state message when no vehicles are saved in the profile.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (4/4 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-21.log` captures the vehicle profiles session and staging both updated files.
+It reflects invoking the `/commit` progression skill with the commit message `Vehicle profiles`.
+The committed diff (`garage_screen.dart` and the log file) matches the staged state exactly.
+All vehicle profile updates are now recorded in Git history.
+
+---
+
 ## [8f5c086] - 2026-12-31 12:51:53 IST
 
 - **Progression**: `a5979f8` --> `7170d0b` --> `8f5c086`
