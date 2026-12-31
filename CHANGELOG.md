@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5375737] - 2026-12-31 13:53:29 IST
+
+- **Progression**: `730b63f` --> `5e0c5bf` --> `5375737`
+- **Old Commit Hash**: `730b63f`
+- **New Commit Hash**: `5375737`
+- **Timestamp (IST)**: `2026-12-31 13:53:29 IST`
+- **Commit Message**: `Performance optimisation`
+
+### Progression Summary
+Added `Source-Code/lib/utils/listing_indexer.dart` with `ListingSearchIndex` (inverted token index), `paginate<T>()`, and `freshnessLabel()` to keep offline browsing responsive and clearly labelled.
+Added `Source-Code/lib/utils/input_validators.dart` for price/part-number validation and recoverable error messages that preserve user input.
+Included the updated `garage_screen.dart` notification/privacy toggles and `Delete My Local Data` confirmation, plus unit tests `input_validators_test.dart` and `listing_indexer_test.dart`.
+Verified cleanly with `flutter analyze` (0 issues) and `flutter test` (18/18 passed).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-34.log` captures the privacy, error handling, and performance optimisation sessions plus staging all 6 files.
+It reflects invoking the `/commit` progression skill with the commit message `Performance optimisation`.
+The committed diff across screens, utils, tests, and log file matches the staged state exactly.
+All privacy, validation, indexing, and pagination updates are now recorded in Git history.
+
+---
+
 ## [730b63f] - 2026-12-31 13:46:44 IST
 
 - **Progression**: `cb60696` --> `597f595` --> `730b63f`
